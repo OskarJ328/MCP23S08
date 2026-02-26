@@ -20,7 +20,6 @@
 #include "main.h"
 #include "spi.h"
 #include "gpio.h"
-#include "MCP23S08_regs.h"
 #include "MCP23S08.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -34,7 +33,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define INPUT true
+#define OUTPUT false
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -90,10 +90,9 @@ int main(void)
   MX_GPIO_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-  uint8_t gpio_config[3] = {MCP23S08_WRITE_ADDR, MCP23S08_IODIR, 0xFE};
-  HAL_GPIO_WritePin(IO_EXP_CS_GPIO_Port, IO_EXP_CS_Pin, GPIO_PIN_RESET);
-  HAL_SPI_Transmit(&hspi1, gpio_config, sizeof(gpio_config), HAL_MAX_DELAY);
-  HAL_GPIO_WritePin(IO_EXP_CS_GPIO_Port, IO_EXP_CS_Pin, GPIO_PIN_SET);
+  mcp_set_pin_direction(0, MCP_OUTPUT);
+  mcp_set_pin_direction(1, MCP_INPUT);
+  mcp_set_pullup(1, MCP_ENABLE_PULLUP);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -101,7 +100,11 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-
+    if(!mcp_pin_read(1)){
+      mcp_pin_write(0, MCP_PIN_SET);
+    }else{
+      mcp_pin_write(0, MCP_PIN_RESET);
+    }
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */

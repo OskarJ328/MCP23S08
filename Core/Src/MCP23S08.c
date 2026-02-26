@@ -27,12 +27,12 @@ static uint8_t mcp_reg_read(uint8_t reg){
     return rx[2];
 }
 
-void mcp_set_pin_direction(uint8_t pin, bool set_input){
+void mcp_set_pin_direction(uint8_t pin, bool pin_mode){
     if(pin > 7){
         return;
     }
     uint8_t iodir = mcp_reg_read(MCP23S08_IODIR);
-    if(set_input){
+    if(pin_mode){
         iodir = iodir | (1 << pin);
     }else{
         iodir = iodir & ~(1 << pin);
@@ -53,4 +53,25 @@ void mcp_set_pullup(uint8_t pin, bool enable_pullup){
     mcp_reg_write(MCP23S08_GPPU, gppu);
 }
 
+void mcp_pin_write(uint8_t pin, bool state){
+    if(pin > 7){
+        return;
+    }
+    uint8_t olat = mcp_reg_read(MCP23S08_OLAT);
+    uint8_t pin_mask = 1 << pin;
+    if(state == true){
+        olat = olat | pin_mask;
+    }else{
+        olat = olat & ~(pin_mask);
+    }
+    mcp_reg_write(MCP23S08_OLAT, olat); 
+}
 
+bool mcp_pin_read(uint8_t pin){
+    if(pin > 7){
+        return false;
+    }
+    uint8_t gpio = mcp_reg_read(MCP23S08_GPIO);
+    uint8_t pin_mask = 1 << pin;
+    return gpio & pin_mask;
+}
