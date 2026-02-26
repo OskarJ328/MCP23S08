@@ -27,4 +27,30 @@ static uint8_t mcp_reg_read(uint8_t reg){
     return rx[2];
 }
 
+void mcp_set_pin_direction(uint8_t pin, bool set_input){
+    if(pin > 7){
+        return;
+    }
+    uint8_t iodir = mcp_reg_read(MCP23S08_IODIR);
+    if(set_input){
+        iodir = iodir | (1 << pin);
+    }else{
+        iodir = iodir & ~(1 << pin);
+    }
+    mcp_reg_write(MCP23S08_IODIR, iodir);
+}
+
+void mcp_set_pullup(uint8_t pin, bool enable_pullup){
+    if(pin > 7){
+        return;
+    }
+    uint8_t gppu = mcp_reg_read(MCP23S08_GPPU);
+    if(enable_pullup){
+        gppu = gppu | (1 << pin);
+    }else{
+        gppu = gppu & ~(1 << pin);
+    }
+    mcp_reg_write(MCP23S08_GPPU, gppu);
+}
+
 
